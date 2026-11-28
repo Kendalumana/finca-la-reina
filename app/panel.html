@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#0d0d0d"/>
+  <link rel="icon" type="image/jpeg" href="./LogoApp.jpg"/>
+  <title>Finca La Reina – Registro de Ganado</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap');
+    :root {
+      --negro:#000; --negro2:#0d0d0d; --negro3:#161616;
+      --negro4:#222; --negro5:#2e2e2e;
+      --blanco:#fff; --gris1:#aaa; --gris2:#666;
+      --oro:#c9a84c; --oro2:#a67c2e; --oro-tenue:#3a2e10; --rojo:#c0392b;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--negro2);color:var(--blanco);font-family:'Inter',sans-serif;min-height:100vh;}
+
+    /* ══ HEADER ══════════════════════════════════════ */
+    header{background:var(--negro);border-bottom:2px solid var(--oro);padding:14px 32px;
+      display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:300;
+      box-shadow:0 4px 24px rgba(0,0,0,.7);}
+    .logo-wrap{width:60px;height:60px;border-radius:50%;border:2px solid var(--oro);
+      overflow:hidden;flex-shrink:0;background:#000;}
+    .logo-wrap img{width:100%;height:100%;object-fit:cover;}
+    .header-divider{width:1px;height:42px;background:var(--oro2);margin:0 4px;}
+    .header-text h1{font-family:'Playfair Display',serif;font-size:1.45rem;color:var(--blanco);letter-spacing:3px;text-transform:uppercase;}
+    .header-text p{font-size:.72rem;color:var(--oro);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+    .nav-tabs{margin-left:auto;display:flex;gap:6px;}
+    .nav-tab{background:transparent;border:1px solid var(--negro5);color:var(--gris1);border-radius:8px;
+      padding:8px 18px;cursor:pointer;font-size:.82rem;font-family:'Inter',sans-serif;letter-spacing:1px;transition:all .2s;}
+    .nav-tab:hover{border-color:var(--oro);color:var(--oro);}
+    .nav-tab.active{background:var(--oro);border-color:var(--oro);color:var(--negro);font-weight:700;}
+
+    /* ══ VIEWS ═══════════════════════════════════════ */
+    .view{display:none;}
+    .view.active{display:block;}
+
+    /* ══ INICIO ══════════════════════════════════════ */
+    #view-inicio{min-height:calc(100vh - 92px);display:none;flex-direction:column;
+      align-items:center;justify-content:center;
+      background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.08) 0%,transparent 70%),var(--negro2);
+      padding:40px 20px;}
+    #view-inicio.active{display:flex;}
+    .inicio-logo{width:220px;height:220px;border-radius:50%;border:3px solid var(--oro);overflow:hidden;
+      box-shadow:0 0 60px rgba(201,168,76,.2),0 0 120px rgba(201,168,76,.08);margin-bottom:28px;}
+    .inicio-logo img{width:100%;height:100%;object-fit:cover;}
+    .inicio-title{font-family:'Playfair Display',serif;font-size:2.4rem;letter-spacing:6px;
+      text-transform:uppercase;color:var(--blanco);text-align:center;margin-bottom:8px;}
+    .inicio-sub{color:var(--oro);font-size:.8rem;letter-spacing:4px;text-transform:uppercase;text-align:center;margin-bottom:10px;}
+    .inicio-ornament{color:var(--oro2);font-size:1rem;letter-spacing:10px;margin-bottom:36px;opacity:.7;}
+    .stats-row{display:flex;gap:20px;margin-bottom:36px;flex-wrap:wrap;justify-content:center;}
+    .stat-box{background:var(--negro3);border:1px solid var(--negro5);border-radius:12px;padding:18px 28px;text-align:center;min-width:130px;}
+    .stat-num{font-family:'Playfair Display',serif;font-size:2rem;color:var(--oro);}
+    .stat-label{font-size:.72rem;color:var(--gris2);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px;}
+    .btn-inicio-acciones{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+    .btn-accion{background:var(--oro);color:var(--negro);border:none;border-radius:10px;padding:14px 32px;
+      font-size:.88rem;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;
+      font-family:'Inter',sans-serif;transition:background .2s;}
+    .btn-accion:hover{background:var(--oro2);color:var(--blanco);}
+    .btn-accion.outline{background:transparent;border:1px solid var(--oro);color:var(--oro);}
+    .btn-accion.outline:hover{background:var(--oro);color:var(--negro);}
+
+    /* ══ TABLA ═══════════════════════════════════════ */
+    #view-tabla{min-height:calc(100vh - 92px);}
+    .tabla-hero{background:var(--negro);border-bottom:1px solid var(--negro5);padding:18px 28px;
+      display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+    .tabla-hero h2{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--oro);letter-spacing:2px;}
+    .count-badge{background:var(--oro-tenue);border:1px solid var(--oro2);color:var(--oro);
+      border-radius:20px;padding:3px 14px;font-size:.78rem;font-weight:600;}
+    .tabla-contenedor{padding:20px 24px;overflow-x:auto;}
+    .table-wrap{border-radius:12px;border:1px solid var(--negro5);overflow:hidden;}
+    table{width:100%;border-collapse:collapse;min-width:900px;}
+    thead{background:var(--negro);}
+    th{text-align:left;padding:12px 14px;font-size:.7rem;color:var(--oro);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;}
+    td{padding:10px 14px;font-size:.87rem;border-bottom:1px solid var(--negro5);color:var(--gris1);vertical-align:middle;}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:var(--negro4);}
+    .badge-arete{background:var(--negro);border:1px solid var(--oro);color:var(--oro);
+      border-radius:20px;padding:3px 11px;font-size:.8rem;font-weight:700;white-space:nowrap;}
+    .valor-cell{color:var(--oro);font-weight:700;white-space:nowrap;}
+    .nombre-cell{color:var(--blanco);}
+    .fecha-cell{color:var(--gris2);font-size:.78rem;}
+
+    /* Foto thumb */
+    .foto-thumb{width:82px;height:82px;border-radius:12px;object-fit:cover;
+      border:2px solid var(--oro2);cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(0,0,0,.5);}
+    .foto-thumb:hover{transform:scale(1.08);border-color:var(--oro);box-shadow:0 6px 20px rgba(201,168,76,.35);}
+    .foto-placeholder{width:82px;height:82px;border-radius:12px;border:2px dashed var(--negro5);
+      display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;cursor:pointer;color:var(--gris2);
+      font-size:1.3rem;transition:all .2s;background:var(--negro4);}
+    .foto-placeholder span{font-size:.65rem;text-transform:uppercase;letter-spacing:.5px;color:var(--gris2);font-weight:600;}
+    .foto-placeholder:hover{border-color:var(--oro);color:var(--oro);background:var(--oro-tenue);}
+    .foto-placeholder:hover span{color:var(--oro);}
+
+    /* Botones de acción en tabla */
+    .action-btns{display:flex;gap:6px;align-items:center;}
+    .edit-btn{background:var(--oro-tenue);border:1px solid var(--oro2);color:var(--oro);
+      border-radius:6px;padding:5px 12px;cursor:pointer;font-size:.78rem;
+      font-family:'Inter',sans-serif;transition:all .15s;white-space:nowrap;}
+    .edit-btn:hover{background:var(--oro);color:var(--negro);}
+    .del-btn{background:transparent;border:1px solid #5a1a1a;color:#c0392b;
+      border-radius:6px;padding:5px 12px;cursor:pointer;font-size:.78rem;
+      font-family:'Inter',sans-serif;transition:all .15s;white-space:nowrap;}
+    .del-btn:hover{background:var(--rojo);color:var(--blanco);border-color:var(--rojo);}
+    .empty{text-align:center;padding:60px;color:var(--gris2);font-size:.95rem;}
+
+    /* ══ FORMULARIO ══════════════════════════════════ */
+    #view-form{padding:24px 28px;max-width:820px;margin:0 auto;}
+    .btn-volver{display:inline-flex;align-items:center;gap:8px;background:var(--negro4);
+      border:1px solid var(--negro5);color:var(--gris1);border-radius:10px;padding:10px 20px;
+      font-size:.85rem;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;
+      letter-spacing:.5px;margin-bottom:18px;}
+    .btn-volver:hover{border-color:var(--oro);color:var(--oro);background:var(--oro-tenue);}
+
+    .card{background:var(--negro3);border:1px solid var(--negro5);border-radius:14px;
+      padding:28px;box-shadow:0 8px 32px rgba(0,0,0,.5);}
+    .card-title{display:flex;align-items:center;gap:10px;margin-bottom:22px;
+      padding-bottom:14px;border-bottom:1px solid var(--negro5);}
+    .card-title .icon{width:36px;height:36px;background:var(--oro-tenue);border:1px solid var(--oro2);
+      border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+    .card-title h2{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--oro);letter-spacing:1px;}
+    .ornament{text-align:center;color:var(--oro2);font-size:1rem;letter-spacing:8px;margin:4px 0 20px;opacity:.6;}
+
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    @media(max-width:600px){.grid{grid-template-columns:1fr;}}
+    .field{display:flex;flex-direction:column;gap:6px;}
+    .field label{font-size:.72rem;color:var(--gris1);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;}
+    .field input,.field textarea,.field select{background:var(--negro4);border:1px solid var(--negro5);
+      border-radius:8px;color:var(--blanco);padding:11px 14px;font-size:.95rem;
+      font-family:'Inter',sans-serif;transition:border .2s,box-shadow .2s;}
+    .field input:focus,.field textarea:focus,.field select:focus{
+      outline:none;border-color:var(--oro);box-shadow:0 0 0 3px rgba(201,168,76,.12);}
+    .field input::placeholder,.field textarea::placeholder{color:var(--gris2);}
+    .field select option{background:var(--negro3);color:var(--blanco);}
+    .field textarea{resize:vertical;height:72px;}
+
+    /* Combo raza (input + datalist) */
+    .field input[list]{cursor:text;}
+
+    /* Foto upload */
+    .foto-upload-area{grid-column:1/-1;border:2px dashed var(--negro5);border-radius:10px;
+      padding:20px;text-align:center;cursor:pointer;transition:border .2s;position:relative;}
+    .foto-upload-area:hover{border-color:var(--oro);}
+    .foto-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+    .upload-label{color:var(--gris2);font-size:.85rem;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .upload-label span{font-size:1.5rem;}
+    #foto-preview-form{max-width:320px;max-height:240px;border-radius:12px;border:2px solid var(--oro);
+      display:none;margin:12px auto 0;object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,.6);}
+
+    .valor-box{grid-column:1/-1;background:var(--negro);border:1px solid var(--oro2);
+      border-radius:10px;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;}
+    .valor-box span{color:var(--gris1);font-size:.9rem;letter-spacing:1px;}
+    .valor-box strong{font-family:'Playfair Display',serif;color:var(--oro);font-size:1.8rem;}
+
+    .btn-guardar{grid-column:1/-1;background:var(--oro);color:var(--negro);border:none;
+      border-radius:10px;padding:15px;font-size:.9rem;font-weight:700;cursor:pointer;
+      letter-spacing:2px;text-transform:uppercase;font-family:'Inter',sans-serif;transition:background .2s;}
+    .btn-guardar:hover{background:var(--oro2);color:var(--blanco);}
+    .btn-guardar:disabled{background:var(--negro5);color:var(--gris2);cursor:not-allowed;}
+    .btn-cancelar{grid-column:1/-1;background:transparent;border:1px solid var(--negro5);color:var(--gris2);
+      border-radius:10px;padding:12px;font-size:.85rem;cursor:pointer;font-family:'Inter',sans-serif;
+      letter-spacing:1px;transition:all .2s;}
+    .btn-cancelar:hover{border-color:var(--oro);color:var(--oro);}
+
+    /* ══ MODAL EDICIÓN ════════════════════════════════ */
+    #modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);
+      z-index:500;align-items:center;justify-content:center;padding:20px;}
+    #modal-overlay.show{display:flex;}
+    .modal{background:var(--negro3);border:1px solid var(--negro5);border-radius:16px;
+      padding:30px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;
+      box-shadow:0 20px 60px rgba(0,0,0,.8);}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;
+      margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--negro5);}
+    .modal-header h2{font-family:'Playfair Display',serif;color:var(--oro);font-size:1.2rem;letter-spacing:1px;}
+    .modal-close{background:var(--negro4);border:1px solid var(--negro5);color:var(--gris1);
+      border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:1.1rem;
+      display:flex;align-items:center;justify-content:center;transition:all .2s;}
+    .modal-close:hover{border-color:var(--rojo);color:var(--rojo);}
+    .modal-footer{display:flex;gap:12px;margin-top:24px;padding-top:16px;border-top:1px solid var(--negro5);}
+    .btn-modal-guardar{flex:1;background:var(--oro);color:var(--negro);border:none;border-radius:10px;
+      padding:14px;font-size:.88rem;font-weight:700;cursor:pointer;letter-spacing:2px;
+      text-transform:uppercase;font-family:'Inter',sans-serif;transition:background .2s;}
+    .btn-modal-guardar:hover{background:var(--oro2);color:var(--blanco);}
+    .btn-modal-guardar:disabled{background:var(--negro5);color:var(--gris2);cursor:not-allowed;}
+    .btn-modal-cancelar{background:transparent;border:1px solid var(--negro5);color:var(--gris1);
+      border-radius:10px;padding:14px 24px;font-size:.88rem;cursor:pointer;
+      font-family:'Inter',sans-serif;transition:all .2s;}
+    .btn-modal-cancelar:hover{border-color:var(--oro);color:var(--oro);}
+    .modal .grid{gap:14px;}
+
+    /* ══ LIGHTBOX ═════════════════════════════════════ */
+    #lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);
+      z-index:600;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+    #lightbox.show{display:flex;}
+    #lightbox img{max-width:90vw;max-height:80vh;border-radius:12px;border:2px solid var(--oro);object-fit:contain;}
+    .lb-close{background:var(--negro4);border:1px solid var(--negro5);color:var(--gris1);
+      border-radius:8px;padding:10px 28px;cursor:pointer;font-size:.88rem;font-family:'Inter',sans-serif;}
+    .lb-close:hover{border-color:var(--oro);color:var(--oro);}
+
+    /* ══ TOOLBAR SHARED ══════════════════════════════ */
+    .toolbar-btn{background:var(--negro4);border:1px solid var(--negro5);color:var(--gris1);
+      border-radius:8px;padding:8px 16px;cursor:pointer;font-size:.82rem;
+      font-family:'Inter',sans-serif;transition:border .2s,color .2s;}
+    .toolbar-btn:hover{border-color:var(--oro);color:var(--oro);}
+
+    /* ══ TOAST ════════════════════════════════════════ */
+    #toast{position:fixed;bottom:28px;right:28px;background:#1a3a1a;border:1px solid #2e7d32;
+      color:#81c784;padding:13px 24px;border-radius:10px;font-size:.9rem;opacity:0;
+      transition:opacity .3s;pointer-events:none;z-index:9999;font-family:'Inter',sans-serif;}
+    #toast.error{background:#3a1a1a;border-color:#7d2e2e;color:#e57373;}
+    #toast.show{opacity:1;}
+
+    #file-input-tabla{display:none;}
+  </style>
+</head>
+<body>
+
+<!-- datalist razas Costa Rica -->
+<datalist id="razas-cr">
+  <!-- Carne -->
+  <option value="Brahman">
+  <option value="Brahman Comercial">
+  <option value="Angus Negro">
+  <option value="Angus Rojo">
+  <option value="Nelore">
+  <option value="Charolais">
+  <option value="Charbray">
+  <option value="Brangus">
+  <option value="Gyr (Cebú)">
+  <option value="Guzerá">
+  <option value="Indubrasil">
+  <option value="Santa Gertrudis">
+  <option value="Beefmaster">
+  <option value="Hereford">
+  <option value="Limousin">
+  <option value="Simmental (Carne)">
+  <option value="Shorthorn">
+  <!-- Leche -->
+  <option value="Holstein">
+  <option value="Jersey">
+  <option value="Pardo Suizo">
+  <option value="Ayrshire">
+  <option value="Guernsey">
+  <!-- Doble propósito -->
+  <option value="Girolando">
+  <option value="Simmental">
+  <option value="Normando">
+  <option value="Criollo Lechero Tropical">
+  <option value="Reyna">
+  <option value="Fleckvieh">
+  <!-- Categorías comunes en finca -->
+  <option value="Ternera">
+  <option value="Ternero">
+  <option value="Repasto">
+  <option value="Novillo">
+  <option value="Torete">
+  <option value="Vaca">
+  <option value="Toro">
+  <option value="Mestizo">
+  <option value="Cruce Brahman-Holstein">
+  <option value="Cruce Brahman-Angus">
+  <option value="Cruce Brahman-Jersey">
+</datalist>
+
+<!-- ══ HEADER ══════════════════════════════════════════════ -->
+<header>
+  <div class="logo-wrap"><img src="./LogoApp.jpg" alt="Logo"/></div>
+  <div class="header-divider"></div>
+  <div class="header-text">
+    <h1>Finca La Reina</h1>
+    <p>Sistema de Registro de Ganado</p>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="irA('inicio')">🏠 Inicio</button>
+    <button class="nav-tab"       onclick="irA('form')">➕ Registrar</button>
+    <button class="nav-tab"       onclick="irA('tabla')">📋 Animales</button>
+    <button class="nav-tab"       onclick="configurarServidor()" title="Configurar IP de la API">⚙️ Servidor</button>
+  </nav>
+</header>
+
+<!-- ══ INICIO ══════════════════════════════════════════════ -->
+<div id="view-inicio" class="view active">
+  <div class="inicio-logo"><img src="./LogoApp.jpg" alt="Logo"/></div>
+  <h1 class="inicio-title">Finca La Reina</h1>
+  <p class="inicio-sub">Sistema de Registro de Ganado</p>
+  <div class="inicio-ornament">✝ &nbsp; ♥ &nbsp; &#x1F530;</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="stat-total">—</div><div class="stat-label">Animales</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-valor">—</div><div class="stat-label">Valor Total</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-peso">—</div><div class="stat-label">Kg Totales</div></div>
+  </div>
+  <div class="btn-inicio-acciones">
+    <button class="btn-accion" onclick="irA('form')">➕ Registrar Animal</button>
+    <button class="btn-accion outline" onclick="irA('tabla')">📋 Ver Registros</button>
+  </div>
+</div>
+
+<!-- ══ FORMULARIO REGISTRO ══════════════════════════════════ -->
+<div id="view-form" class="view">
+  <div style="max-width:820px;margin:0 auto;padding:24px 28px;">
+    <button class="btn-volver" onclick="irA('inicio')">← Volver al Menú</button>
+    <div class="card">
+      <div class="card-title">
+        <div class="icon">➕</div>
+        <h2>Registrar Animal</h2>
+      </div>
+      <div class="ornament">★ &nbsp; ✦ &nbsp; ★</div>
+      <form id="form" class="grid">
+        <div class="field">
+          <label>Número de Arete *</label>
+          <input id="numero_arete" placeholder="Ej: A-12345" required/>
+        </div>
+        <div class="field">
+          <label>Nombre del Animal</label>
+          <input id="nombre" placeholder="Opcional, ej: Toro Bravo"/>
+        </div>
+        <div class="field">
+          <label>Tipo / Raza *</label>
+          <input id="tipo_raza" list="razas-cr" placeholder="Escribí o seleccioná la raza…" required autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Color *</label>
+          <input id="color" placeholder="Ej: Rojo, Negro, Bayo" required/>
+        </div>
+        <div class="field">
+          <label>Peso (Kg) *</label>
+          <input id="peso_kg" type="number" step="0.1" placeholder="Ej: 350.5" required oninput="calcular()"/>
+        </div>
+        <div class="field">
+          <label>Precio por Kilo *</label>
+          <input id="precio_kilo" type="number" step="0.01" placeholder="Ej: 1100" required oninput="calcular()"/>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Observaciones</label>
+          <textarea id="observaciones" placeholder="Notas adicionales (opcional)..."></textarea>
+        </div>
+        <div class="foto-upload-area">
+          <input type="file" id="foto-input-form" accept="image/*" onchange="previsualizarFoto(event)"/>
+          <div class="upload-label"><span>📷</span> Adjuntar foto del animal (opcional) — se guarda localmente</div>
+          <img id="foto-preview-form" alt="preview"/>
+        </div>
+        <div class="valor-box">
+          <span>💰 VALOR TOTAL CALCULADO</span>
+          <strong id="valor_preview">₡ 0.00</strong>
+        </div>
+        <button class="btn-guardar" type="submit" id="btn-guardar">GUARDAR REGISTRO</button>
+        <button type="button" class="btn-cancelar" onclick="irA('inicio')">Cancelar — Volver al Menú</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TABLA ════════════════════════════════════════════════ -->
+<div id="view-tabla" class="view">
+  <div class="tabla-hero">
+    <button class="btn-volver" style="margin-bottom:0" onclick="irA('inicio')">← Menú</button>
+    <h2>📋 Animales Registrados</h2>
+    <span class="count-badge" id="count-label">0 animales</span>
+    <button class="toolbar-btn" style="margin-left:auto" onclick="cargarGanado()">🔄 Actualizar</button>
+  </div>
+  <div class="tabla-contenedor">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:96px">Foto</th><th>Arete</th><th>Nombre</th><th>Raza / Tipo</th>
+            <th>Color</th><th>Peso (Kg)</th><th>₡/Kg</th><th>Valor Total</th>
+            <th>Fecha</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body">
+          <tr><td colspan="10" class="empty">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL EDICIÓN ════════════════════════════════════════ -->
+<div id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>✏️ Editar Registro</h2>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="grid" id="modal-grid">
+      <div class="field">
+        <label>Número de Arete *</label>
+        <input id="m-arete" required/>
+      </div>
+      <div class="field">
+        <label>Nombre</label>
+        <input id="m-nombre" placeholder="Opcional"/>
+      </div>
+      <div class="field">
+        <label>Tipo / Raza *</label>
+        <input id="m-raza" list="razas-cr" required autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>Color *</label>
+        <input id="m-color" required/>
+      </div>
+      <div class="field">
+        <label>Peso (Kg) *</label>
+        <input id="m-peso" type="number" step="0.1" required oninput="calcularModal()"/>
+      </div>
+      <div class="field">
+        <label>Precio por Kilo *</label>
+        <input id="m-precio" type="number" step="0.01" required oninput="calcularModal()"/>
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label>Observaciones</label>
+        <textarea id="m-obs" style="height:60px" placeholder="Opcional..."></textarea>
+      </div>
+      <div class="valor-box" style="grid-column:1/-1">
+        <span>💰 VALOR TOTAL</span>
+        <strong id="m-valor-preview">₡ 0.00</strong>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancelar" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-modal-guardar" id="btn-modal-save" onclick="guardarEdicion()">GUARDAR CAMBIOS</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LIGHTBOX ══════════════════════════════════════════════ -->
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lb-img" src="" alt="Foto animal"/>
+  <button class="lb-close" onclick="closeLightbox()">Cerrar</button>
+</div>
+
+<input type="file" id="file-input-tabla" accept="image/*"/>
+<div id="toast"></div>
+
+<script>
+  let API = localStorage.getItem('api_url') ||
+    (window.location.protocol.startsWith('http') && window.location.origin
+      ? window.location.origin
+      : 'http://localhost:8000');
+  let fotoBase64Form = null;
+  let fotoIdPendiente = null;
+  let editandoId = null;
+
+  /* ─── Configurar Servidor ──────────────────────── */
+  function configurarServidor(){
+    const actual = localStorage.getItem('api_url') || API;
+    const nuevo = prompt("Dirección de la API FastAPI:\n(Ej: http://localhost:8000 o http://192.168.100.7:8000)", actual);
+    if(nuevo !== null && nuevo.trim() !== ""){
+      localStorage.setItem('api_url', nuevo.trim());
+      API = nuevo.trim();
+      toast('✅ Servidor configurado: ' + API);
+      cargarGanado();
+    }
+  }
+
+  /* ─── Navegación ───────────────────────────────── */
+  function irA(v){
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+    document.getElementById('view-'+v).classList.add('active');
+    ['inicio','form','tabla'].forEach((n,i)=>{
+      if(n===v) document.querySelectorAll('.nav-tab')[i].classList.add('active');
+    });
+    if(v==='tabla'||v==='inicio') cargarGanado();
+  }
+
+  /* ─── Calculadoras ─────────────────────────────── */
+  function calcular(){
+    const p=parseFloat(document.getElementById('peso_kg').value)||0;
+    const k=parseFloat(document.getElementById('precio_kilo').value)||0;
+    document.getElementById('valor_preview').textContent='₡ '+(p*k).toLocaleString('es-CR',{minimumFractionDigits:2});
+  }
+  function calcularModal(){
+    const p=parseFloat(document.getElementById('m-peso').value)||0;
+    const k=parseFloat(document.getElementById('m-precio').value)||0;
+    document.getElementById('m-valor-preview').textContent='₡ '+(p*k).toLocaleString('es-CR',{minimumFractionDigits:2});
+  }
+
+  /* ─── Foto preview (formulario) ────────────────── */
+  function previsualizarFoto(e){
+    const file=e.target.files[0]; if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      fotoBase64Form=ev.target.result;
+      const img=document.getElementById('foto-preview-form');
+      img.src=fotoBase64Form; img.style.display='block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ─── LocalStorage fotos ──────────────────────── */
+  function guardarFoto(id,b64){ localStorage.setItem('foto_'+id,b64); }
+  function obtenerFoto(id){ return localStorage.getItem('foto_'+id); }
+  function eliminarFoto(id){ localStorage.removeItem('foto_'+id); }
+
+  /* ─── Toast ────────────────────────────────────── */
+  function toast(msg,err=false){
+    const el=document.getElementById('toast');
+    el.textContent=msg; el.className='show'+(err?' error':'');
+    setTimeout(()=>el.className='',3200);
+  }
+
+  /* ─── Cargar lista ─────────────────────────────── */
+  async function cargarGanado(){
+    const tbody=document.getElementById('tabla-body');
+    if(tbody) tbody.innerHTML='<tr><td colspan="10" class="empty">Cargando...</td></tr>';
+    try{
+      const res=await fetch(`${API}/ganado/`);
+      const data=await res.json();
+      const tv=data.reduce((s,g)=>s+parseFloat(g.valor_total||0),0);
+      const tp=data.reduce((s,g)=>s+parseFloat(g.peso_kg||0),0);
+      const setEl=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+      setEl('stat-total',data.length);
+      setEl('stat-valor','₡'+tv.toLocaleString('es-CR',{maximumFractionDigits:0}));
+      setEl('stat-peso',tp.toFixed(0)+' Kg');
+      const cl=document.getElementById('count-label');
+      if(cl) cl.textContent=data.length+' animal'+(data.length!==1?'es':'');
+      if(!tbody) return;
+      if(!data.length){ tbody.innerHTML='<tr><td colspan="10" class="empty">🐄 No hay animales registrados aún</td></tr>'; return; }
+      tbody.innerHTML=data.map(g=>{
+        const foto=g.foto || obtenerFoto(g.id);
+        const fotoCell=foto
+          ?`<img class="foto-thumb" src="${foto}" onclick="abrirLightbox('${g.id}', '${encodeURIComponent(foto)}')" alt="foto" title="Clic para ampliar"/>`
+          :`<div class="foto-placeholder" onclick="pedirFoto('${g.id}')" title="Agregar foto">📷<span>Subir</span></div>`;
+        return `<tr>
+          <td>${fotoCell}</td>
+          <td><span class="badge-arete">${g.numero_arete}</span></td>
+          <td class="nombre-cell">${g.nombre||'—'}</td>
+          <td>${g.tipo_raza}</td>
+          <td>${g.color}</td>
+          <td>${g.peso_kg} Kg</td>
+          <td>₡${parseFloat(g.precio_kilo).toLocaleString('es-CR',{minimumFractionDigits:2})}</td>
+          <td class="valor-cell">₡${parseFloat(g.valor_total).toLocaleString('es-CR',{minimumFractionDigits:2})}</td>
+          <td class="fecha-cell">${g.fecha_registro?g.fecha_registro.slice(0,10):'—'}</td>
+          <td><div class="action-btns">
+            <button class="edit-btn" onclick='abrirEdicion(${JSON.stringify(g)})'>✏️ Editar</button>
+            <button class="del-btn" onclick="eliminar('${g.id}','${g.numero_arete}')">🗑 Eliminar</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }catch{
+      if(tbody) tbody.innerHTML='<tr><td colspan="10" class="empty" style="color:#c0392b">❌ No se pudo conectar · ¿Está corriendo docker compose up?</td></tr>';
+      ['stat-total','stat-valor','stat-peso'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent='—'; });
+    }
+  }
+
+  /* ─── Crear registro ───────────────────────────── */
+  document.getElementById('form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=document.getElementById('btn-guardar');
+    btn.disabled=true; btn.textContent='Guardando...';
+    const nombre=document.getElementById('nombre').value.trim();
+    const obs=document.getElementById('observaciones').value.trim();
+    const body={
+      numero_arete:document.getElementById('numero_arete').value.trim(),
+      tipo_raza:document.getElementById('tipo_raza').value.trim(),
+      color:document.getElementById('color').value.trim(),
+      peso_kg:parseFloat(document.getElementById('peso_kg').value),
+      precio_kilo:parseFloat(document.getElementById('precio_kilo').value),
+      ...(nombre&&{nombre}),
+      ...(obs&&{observaciones:obs}),
+      ...(fotoBase64Form&&{foto:fotoBase64Form}),
+    };
+    try{
+      const res=await fetch(`${API}/ganado/`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){
+        const creado=await res.json();
+        if(fotoBase64Form&&creado.id) guardarFoto(creado.id,fotoBase64Form);
+        toast('✅ Registro guardado exitosamente');
+        document.getElementById('form').reset();
+        document.getElementById('valor_preview').textContent='₡ 0.00';
+        document.getElementById('foto-preview-form').style.display='none';
+        fotoBase64Form=null;
+        irA('tabla');
+      }else{
+        const err=await res.json();
+        toast('❌ '+(err.detail||'Error al guardar'),true);
+      }
+    }catch{ toast('❌ No se pudo conectar a la API',true); }
+    finally{ btn.disabled=false; btn.textContent='GUARDAR REGISTRO'; }
+  });
+
+  /* ─── Modal edición ────────────────────────────── */
+  function abrirEdicion(g){
+    editandoId=g.id;
+    document.getElementById('m-arete').value=g.numero_arete||'';
+    document.getElementById('m-nombre').value=g.nombre||'';
+    document.getElementById('m-raza').value=g.tipo_raza||'';
+    document.getElementById('m-color').value=g.color||'';
+    document.getElementById('m-peso').value=g.peso_kg||'';
+    document.getElementById('m-precio').value=g.precio_kilo||'';
+    document.getElementById('m-obs').value=g.observaciones||'';
+    calcularModal();
+    document.getElementById('modal-overlay').classList.add('show');
+  }
+  function cerrarModal(){
+    document.getElementById('modal-overlay').classList.remove('show');
+    editandoId=null;
+  }
+  async function guardarEdicion(){
+    if(!editandoId) return;
+    const btn=document.getElementById('btn-modal-save');
+    btn.disabled=true; btn.textContent='Guardando...';
+    const nombre=document.getElementById('m-nombre').value.trim();
+    const obs=document.getElementById('m-obs').value.trim();
+    const body={
+      numero_arete:document.getElementById('m-arete').value.trim(),
+      tipo_raza:document.getElementById('m-raza').value.trim(),
+      color:document.getElementById('m-color').value.trim(),
+      peso_kg:parseFloat(document.getElementById('m-peso').value),
+      precio_kilo:parseFloat(document.getElementById('m-precio').value),
+      ...(nombre&&{nombre}),...(obs&&{observaciones:obs}),
+    };
+    try{
+      const res=await fetch(`${API}/ganado/${editandoId}`,{
+        method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+      });
+      if(res.ok){
+        toast('✅ Cambios guardados');
+        cerrarModal();
+        cargarGanado();
+      }else{
+        const err=await res.json();
+        toast('❌ '+(err.detail||'Error al actualizar'),true);
+      }
+    }catch{ toast('❌ No se pudo conectar',true); }
+    finally{ btn.disabled=false; btn.textContent='GUARDAR CAMBIOS'; }
+  }
+  // Cerrar modal con ESC
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrarModal(); });
+
+  /* ─── Foto desde tabla ─────────────────────────── */
+  function pedirFoto(id){ fotoIdPendiente=id; const fi=document.getElementById('file-input-tabla'); fi.value=''; fi.click(); }
+  document.getElementById('file-input-tabla').addEventListener('change',e=>{
+    const file=e.target.files[0]; if(!file||!fotoIdPendiente) return;
+    const reader=new FileReader();
+    reader.onload=async ev=>{
+      const b64 = ev.target.result;
+      guardarFoto(fotoIdPendiente, b64);
+      try {
+        await fetch(`${API}/ganado/${fotoIdPendiente}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ foto: b64 })
+        });
+      } catch(err){}
+      fotoIdPendiente=null;
+      toast('📷 Foto guardada en base de datos');
+      cargarGanado();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* ─── Lightbox ─────────────────────────────────── */
+  function abrirLightbox(id, fotoDirecta){
+    const f = (fotoDirecta ? decodeURIComponent(fotoDirecta) : null) || obtenerFoto(id);
+    if(!f)return;
+    document.getElementById('lb-img').src=f;
+    document.getElementById('lightbox').classList.add('show');
+  }
+  function closeLightbox(){ document.getElementById('lightbox').classList.remove('show'); }
+
+  /* ─── Eliminar ─────────────────────────────────── */
+  async function eliminar(id,arete){
+    if(!confirm(`¿Eliminar el animal con arete ${arete}?`)) return;
+    try{
+      const res=await fetch(`${API}/ganado/${id}`,{method:'DELETE'});
+      if(res.ok){ eliminarFoto(id); toast('🗑️ Registro eliminado'); cargarGanado(); }
+      else toast('❌ Error al eliminar',true);
+    }catch{ toast('❌ No se pudo conectar',true); }
+  }
+
+  cargarGanado();
+</script>
+</body>
+</html>
