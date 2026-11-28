@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-// Si estamos probando en Edge/Web usa localhost, en celular usa la IP local
-String baseUrl = kIsWeb ? 'http://localhost:8000' : 'http://192.168.100.7:8000';
+// URL de la nube en Render conectada a Supabase 24/7
+String baseUrl = 'https://finca-la-reina.onrender.com';
 
 class GanadoModel {
   final String? id;

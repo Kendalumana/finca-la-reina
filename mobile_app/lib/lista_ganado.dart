@@ -56,7 +56,7 @@ class _ListaGanadoState extends State<ListaGanado> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: const Color(0xFF222222),
-                hintText: 'http://192.168.100.7:8000',
+                hintText: 'https://finca-la-reina.onrender.com',
                 hintStyle: TextStyle(color: Colors.grey.shade600),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
