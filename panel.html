@@ -527,6 +527,7 @@
           :`<div class="foto-placeholder" onclick="pedirFoto('${g.id}')" title="Agregar foto">📷<span>Subir</span></div>`;
         return `<tr>
           <td>${fotoCell}</td>
+          <td><strong>${g.numero_animal || "—"}</strong></td>
           <td><span class="badge-arete">${g.numero_arete}</span></td>
           <td class="nombre-cell">${g.nombre||'—'}</td>
           <td>${g.tipo_raza}</td>
