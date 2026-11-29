@@ -366,7 +366,296 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
   }
 
   // ══════════════════════════════════════════════════════════
-  // MODAL EDICIÓN COMPLETO
+  // MODAL 1: VER DETALLES COMPLETOS DEL ANIMAL (SOLO LECTURA)
+  // ══════════════════════════════════════════════════════════
+  void _mostrarDetallesAnimal(GanadoModel g) {
+    final valorTotal = g.valorTotal ?? (g.pesoKg * g.precioKilo);
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FincaLaReinaApp.negro3,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: FincaLaReinaApp.oro, width: 1.5),
+      ),
+      builder: (ctx) {
+        return Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.85,
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Tirador superior
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: FincaLaReinaApp.gris2,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Cabecera Ficha
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: FincaLaReinaApp.negro,
+                            border: Border.all(color: FincaLaReinaApp.oro, width: 1.5),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            g.numeroAnimal != null && g.numeroAnimal!.isNotEmpty
+                                ? 'NÚM. #${g.numeroAnimal}'
+                                : 'ARETE: ${g.numeroArete}',
+                            style: const TextStyle(
+                              color: FincaLaReinaApp.oro,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          g.tipoRaza.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.close, color: Colors.white70),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Tarjeta Monto Grande
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: FincaLaReinaApp.oroTenue,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: FincaLaReinaApp.oro, width: 1.5),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'MONTO TOTAL',
+                            style: TextStyle(
+                              color: FincaLaReinaApp.oro,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          Text(
+                            'Peso × Precio por Kilo',
+                            style: TextStyle(color: FincaLaReinaApp.gris1, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        '₡${valorTotal.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Datos en orden estricto de la factura de subasta
+                _itemDetalle(
+                  icono: Icons.tag,
+                  titulo: '1. NÚM. DE ANIMAL (LOTE SUBASTA)',
+                  valor: g.numeroAnimal != null && g.numeroAnimal!.isNotEmpty
+                      ? '#${g.numeroAnimal}'
+                      : 'Sin número',
+                ),
+                _itemDetalle(
+                  icono: Icons.category,
+                  titulo: '2. TIPO DE ANIMAL',
+                  valor: g.tipoRaza.toUpperCase(),
+                ),
+                _itemDetalle(
+                  icono: Icons.palette,
+                  titulo: '3. COLOR',
+                  valor: g.color.toUpperCase(),
+                ),
+                _itemDetalle(
+                  icono: Icons.person_pin,
+                  titulo: '4. VENDEDOR (CÓDIGO)',
+                  valor: g.vendedor != null && g.vendedor!.isNotEmpty
+                      ? g.vendedor!
+                      : 'No especificado',
+                ),
+                _itemDetalle(
+                  icono: Icons.scale,
+                  titulo: '5. PESO',
+                  valor: '${g.pesoKg.toStringAsFixed(2)} Kg',
+                ),
+                _itemDetalle(
+                  icono: Icons.payments,
+                  titulo: '6. PRECIO POR KG',
+                  valor: '₡${g.precioKilo.toStringAsFixed(0)} / Kg',
+                ),
+                _itemDetalle(
+                  icono: Icons.qr_code,
+                  titulo: 'NÚMERO DE ARETE / TRAZABILIDAD (SENASA)',
+                  valor: g.numeroArete,
+                ),
+                if (g.nombre != null && g.nombre!.isNotEmpty)
+                  _itemDetalle(
+                    icono: Icons.badge,
+                    titulo: 'NOMBRE DEL ANIMAL',
+                    valor: g.nombre!,
+                  ),
+                if (g.numeroFactura != null && g.numeroFactura!.isNotEmpty)
+                  _itemDetalle(
+                    icono: Icons.receipt,
+                    titulo: 'N° FACTURA / SUBASTA',
+                    valor: g.numeroFactura!,
+                  ),
+                if (g.observaciones != null && g.observaciones!.isNotEmpty)
+                  _itemDetalle(
+                    icono: Icons.notes,
+                    titulo: 'OBSERVACIONES (ARETE LARGO / NOTAS)',
+                    valor: g.observaciones!,
+                  ),
+                if (g.fechaRegistro != null && g.fechaRegistro!.isNotEmpty)
+                  _itemDetalle(
+                    icono: Icons.calendar_today,
+                    titulo: 'FECHA DE REGISTRO',
+                    valor: g.fechaRegistro!.split('T').first,
+                  ),
+
+                const SizedBox(height: 24),
+
+                // Botones de acción (Editar y Eliminar)
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: FincaLaReinaApp.oro,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _abrirModalEdicion(g);
+                        },
+                        icon: const Icon(Icons.edit, color: Colors.black, size: 20),
+                        label: const Text(
+                          'MODO EDICIÓN',
+                          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: FincaLaReinaApp.rojo, width: 1.5),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _eliminarRegistro(g);
+                        },
+                        icon: const Icon(Icons.delete_outline, color: FincaLaReinaApp.rojo, size: 20),
+                        label: const Text(
+                          'ELIMINAR',
+                          style: TextStyle(color: FincaLaReinaApp.rojo, fontWeight: FontWeight.bold, fontSize: 13),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _itemDetalle({
+    required IconData icono,
+    required String titulo,
+    required String valor,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: FincaLaReinaApp.negro4,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: FincaLaReinaApp.negro5),
+      ),
+      child: Row(
+        children: [
+          Icon(icono, color: FincaLaReinaApp.oro, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
+                  style: const TextStyle(
+                    color: FincaLaReinaApp.gris1,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  valor,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // MODAL 2: MODO EDICIÓN COMPLETO
   // ══════════════════════════════════════════════════════════
   void _abrirModalEdicion(GanadoModel g) {
     final numAnimalE = TextEditingController(text: g.numeroAnimal ?? '');
@@ -419,7 +708,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          '✏️ Editar Animal ${g.numeroAnimal ?? g.numeroArete}',
+                          '✏️ Editar Animal #${g.numeroAnimal ?? g.numeroArete}',
                           style: const TextStyle(color: FincaLaReinaApp.oro, fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, color: Colors.white70)),
@@ -562,7 +851,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: FincaLaReinaApp.rojo)),
         title: const Text('Eliminar Animal', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: Text(
-          '¿Eliminar el animal Núm. ${g.numeroAnimal ?? ''} (Arete: ${g.numeroArete})?',
+          '¿Eliminar el animal #${g.numeroAnimal ?? g.numeroArete} (${g.tipoRaza} ${g.color})?',
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -797,11 +1086,10 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
   }
 
   // ══════════════════════════════════════════════════════════
-  // VISTA 1: FORMULARIO (CON ESPACIO EXTRA PARA NO CORTAR)
+  // VISTA 1: FORMULARIO (ESPACIO EXTRA ABAJO)
   // ══════════════════════════════════════════════════════════
   Widget _vistaRegistrar() {
     return SingleChildScrollView(
-      // PADDING AMPLIO ABAJO PARA QUE NUNCA QUEDE CORTADO POR LOS BOTONES DE ABAJO
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 160),
       child: Form(
         key: _formKey,
@@ -834,7 +1122,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
                 Expanded(
                   flex: 2,
                   child: _campoTextoMovil(
-                    label: 'NÚM. ANIMAL',
+                    label: 'NÚM. ANIMAL (LOTE)',
                     controller: _numAnimalCtrl,
                     hint: 'Ej. 352, 470...',
                     icono: Icons.numbers,
@@ -897,7 +1185,6 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                // Chips de tipos comunes de la factura
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -920,7 +1207,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
             ),
             const SizedBox(height: 16),
 
-            // FILA 3: COLOR (Con chips rápidos de factura)
+            // FILA 3: COLOR
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1079,7 +1366,6 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
               ),
             ),
 
-            // ESPACIO VACÍO DECORATIVO AL FINAL PARA QUE NUNCA SE MONTE CON LOS 3 BOTONES DE ABAJO
             const SizedBox(height: 120),
           ],
         ),
@@ -1088,7 +1374,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
   }
 
   // ══════════════════════════════════════════════════════════
-  // VISTA 2: INVENTARIO EN LISTA CONTINUA (ESTILO FACTURA/SUBASTA)
+  // VISTA 2: INVENTARIO EN LISTA (ORDEN EXACTO DE LA FACTURA)
   // ══════════════════════════════════════════════════════════
   Widget _vistaInventario() {
     return Column(
@@ -1143,11 +1429,23 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
                   ],
                 ),
               ),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.touch_app, color: FincaLaReinaApp.oro, size: 14),
+                  SizedBox(width: 4),
+                  Text(
+                    'Toca cualquier fila para ver la ficha completa',
+                    style: TextStyle(color: FincaLaReinaApp.gris2, fontSize: 11),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
 
-        // LISTA CONTINUA (CON DIVIDERS, SIN CARDS SEPARADAS)
+        // LISTA CONTINUA INDUCTIVA (ORDEN EXACTO DE LA FACTURA)
         Expanded(
           child: _cargando
               ? const Center(child: CircularProgressIndicator(color: FincaLaReinaApp.oro))
@@ -1221,44 +1519,44 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
     );
   }
 
-  // Fila de lista continua limpia (tipo hoja de subasta)
+  // ══════════════════════════════════════════════════════════
+  // FILA INDUCTIVA CON DATOS EN EL ORDEN DE LA FACTURA
+  // ORDEN FACTURA: 1. Núm. | 2. Tipo | 3. Color | 4. Vendedor | 5. Peso | 6. Precio | 7. Monto
+  // ══════════════════════════════════════════════════════════
   Widget _filaListaGanado(GanadoModel g, int index) {
     final valorTotal = g.valorTotal ?? (g.pesoKg * g.precioKilo);
+    final numeroMostrar = (g.numeroAnimal != null && g.numeroAnimal!.isNotEmpty)
+        ? g.numeroAnimal!
+        : g.numeroArete;
 
     return InkWell(
-      onTap: () => _abrirModalEdicion(g),
+      // Al tocar la fila abre el modo VER DETALLES (no edición por defecto)
+      onTap: () => _mostrarDetallesAnimal(g),
       child: Container(
         color: index % 2 == 0 ? FincaLaReinaApp.negro2 : FincaLaReinaApp.negro3,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Columna 1: Badge con Núm. y/o Arete
+            // 1. NÚM. (Placa dorada limpia)
             Container(
-              width: 58,
+              width: 52,
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
               decoration: BoxDecoration(
                 color: FincaLaReinaApp.negro,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: FincaLaReinaApp.oro, width: 1.2),
+                border: Border.all(color: FincaLaReinaApp.oro, width: 1.3),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (g.numeroAnimal != null && g.numeroAnimal!.isNotEmpty) ...[
-                    Text(
-                      '#${g.numeroAnimal}',
-                      style: const TextStyle(color: FincaLaReinaApp.oro, fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
-                    const SizedBox(height: 2),
-                  ],
+                  const Text(
+                    'NÚM',
+                    style: TextStyle(color: FincaLaReinaApp.gris2, fontSize: 9, fontWeight: FontWeight.bold),
+                  ),
                   Text(
-                    g.numeroArete,
-                    style: TextStyle(
-                      color: (g.numeroAnimal != null && g.numeroAnimal!.isNotEmpty) ? Colors.white70 : FincaLaReinaApp.oro,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (g.numeroAnimal != null && g.numeroAnimal!.isNotEmpty) ? 10 : 12,
-                    ),
+                    numeroMostrar,
+                    style: const TextStyle(color: FincaLaReinaApp.oro, fontWeight: FontWeight.bold, fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1267,12 +1565,13 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
             ),
             const SizedBox(width: 12),
 
-            // Columna 2: Detalles (Tipo, Color, Kilos, Vendedor)
+            // 2. TIPO + 3. COLOR + 4. VENDEDOR + 5. PESO + 6. PRECIO
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Línea 1: [TIPO] • [COLOR] • [VENDEDOR]
                   Row(
                     children: [
                       Text(
@@ -1282,78 +1581,58 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
                       const SizedBox(width: 6),
                       Text(
                         '•  ${g.color.toUpperCase()}',
-                        style: const TextStyle(color: FincaLaReinaApp.oro2, fontSize: 12, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: FincaLaReinaApp.oro2, fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
-                      if (g.nombre != null && g.nombre!.isNotEmpty) ...[
+                      if (g.vendedor != null && g.vendedor!.isNotEmpty) ...[
                         const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            '("${g.nombre}")',
-                            style: const TextStyle(color: FincaLaReinaApp.gris1, fontSize: 12, fontStyle: FontStyle.italic),
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        Text(
+                          '•  Vend: ${g.vendedor}',
+                          style: const TextStyle(color: FincaLaReinaApp.gris1, fontSize: 12),
                         ),
                       ],
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        '${g.pesoKg.toStringAsFixed(0)} kg  @  ₡${g.precioKilo.toStringAsFixed(0)}/kg',
-                        style: const TextStyle(color: Colors.white70, fontSize: 12.5),
-                      ),
-                      if (g.vendedor != null && g.vendedor!.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          '|  Vend: ${g.vendedor}',
-                          style: const TextStyle(color: FincaLaReinaApp.gris2, fontSize: 11),
-                        ),
-                      ],
-                    ],
+
+                  // Línea 2: [PESO KG]  ×  [PRECIO / KG]
+                  Text(
+                    '${g.pesoKg.toStringAsFixed(0)} Kg   ×   ₡${g.precioKilo.toStringAsFixed(0)} / Kg',
+                    style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500),
                   ),
-                  if (g.observaciones != null && g.observaciones!.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      g.observaciones!,
-                      style: const TextStyle(color: FincaLaReinaApp.gris2, fontSize: 10.5),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
                 ],
               ),
             ),
 
-            // Columna 3: Monto Total y Menú
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            // 7. MONTO TOTAL (Dorado destacado) + Botón Editar Directo
+            Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  '₡${valorTotal.toStringAsFixed(0)}',
-                  style: const TextStyle(color: FincaLaReinaApp.oro, fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-                const SizedBox(height: 2),
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    InkWell(
-                      onTap: () => _abrirModalEdicion(g),
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(Icons.edit, color: FincaLaReinaApp.gris1, size: 16),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    InkWell(
-                      onTap: () => _eliminarRegistro(g),
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(Icons.delete_outline, color: FincaLaReinaApp.rojo, size: 16),
-                      ),
+                    const Text('MONTO', style: TextStyle(color: FincaLaReinaApp.gris2, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                    Text(
+                      '₡${valorTotal.toStringAsFixed(0)}',
+                      style: const TextStyle(color: FincaLaReinaApp.oro, fontWeight: FontWeight.bold, fontSize: 15),
                     ),
                   ],
+                ),
+                const SizedBox(width: 10),
+
+                // Botón específico para abrir MODO EDICIÓN
+                InkWell(
+                  onTap: () => _abrirModalEdicion(g),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: FincaLaReinaApp.negro4,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: FincaLaReinaApp.negro5),
+                    ),
+                    child: const Icon(Icons.edit, color: FincaLaReinaApp.oro, size: 17),
+                  ),
                 ),
               ],
             ),
