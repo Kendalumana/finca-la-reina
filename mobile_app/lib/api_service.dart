@@ -19,6 +19,7 @@ class GanadoModel {
   final double? valorTotal;
   final String? fechaRegistro;
   final String? observaciones;
+  final String? foto;
 
   GanadoModel({
     this.id,
@@ -35,6 +36,7 @@ class GanadoModel {
     this.valorTotal,
     this.fechaRegistro,
     this.observaciones,
+    this.foto,
   });
 
   factory GanadoModel.fromJson(Map<String, dynamic> json) {
@@ -55,6 +57,7 @@ class GanadoModel {
           : null,
       fechaRegistro: json['fecha_registro'],
       observaciones: json['observaciones'],
+      foto: json['foto'],
     );
   }
 
@@ -76,6 +79,7 @@ class GanadoModel {
       'precio_kilo': precioKilo,
       if (observaciones != null && observaciones!.isNotEmpty)
         'observaciones': observaciones,
+      if (foto != null && foto!.isNotEmpty) 'foto': foto,
     };
   }
 }

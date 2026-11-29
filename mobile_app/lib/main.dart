@@ -1,5 +1,8 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'api_service.dart';
 
 void main() {
@@ -118,7 +121,62 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
   final _pesoCtrl = TextEditingController();
   final _precioCtrl = TextEditingController();
   final _obsCtrl = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
+  String? _fotoBase64;
   bool _guardando = false;
+
+  Uint8List? _decodificarFoto(String? foto) {
+    if (foto == null || foto.isEmpty) return null;
+    try {
+      final clean = foto.contains(',') ? foto.split(',').last : foto;
+      return base64Decode(clean);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _tomarOSeleccionarFoto(
+    ImageSource source, {
+    required void Function(String?) onResult,
+  }) async {
+    try {
+      final XFile? file = await _picker.pickImage(
+        source: source,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 70,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      final b64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+      onResult(b64);
+    } catch (e) {
+      _mostrarToast('No se pudo cargar la imagen: $e', esError: true);
+    }
+  }
+
+  void _verFotoCompleta(Uint8List bytes) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(12),
+        child: Stack(
+          alignment: Alignment.topRight,
+          children: [
+            InteractiveViewer(
+              child: Image.memory(bytes, fit: BoxFit.contain),
+            ),
+            IconButton(
+              onPressed: () => Navigator.pop(ctx),
+              icon: const Icon(Icons.close, color: Colors.white, size: 30),
+              style: IconButton.styleFrom(backgroundColor: Colors.black54),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -222,6 +280,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
         pesoKg: double.parse(_pesoCtrl.text.trim()),
         precioKilo: double.parse(_precioCtrl.text.trim()),
         observaciones: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
+        foto: _fotoBase64,
       );
 
       await ApiService.crearGanado(nuevo);
@@ -236,6 +295,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
       _pesoCtrl.clear();
       _precioCtrl.clear();
       _obsCtrl.clear();
+      setState(() => _fotoBase64 = null);
 
       _mostrarToast('✅ Animal guardado en el inventario');
       _irA(2); // Ir a la Lista
@@ -264,6 +324,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
   // ══════════════════════════════════════════════════════════
   void _mostrarDetallesAnimal(GanadoModel g) {
     final valorTotal = g.valorTotal ?? (g.pesoKg * g.precioKilo);
+    final fotoBytes = _decodificarFoto(g.foto);
 
     showModalBottomSheet(
       context: context,
@@ -386,6 +447,49 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
                     ),
                   ),
                   const SizedBox(height: 16),
+
+                  // Foto del animal si existe
+                  if (fotoBytes != null) ...[
+                    GestureDetector(
+                      onTap: () => _verFotoCompleta(fotoBytes),
+                      child: Container(
+                        height: 210,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: FincaLaReinaApp.oro, width: 1.5),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(13),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.memory(fotoBytes, fit: BoxFit.cover),
+                              Positioned(
+                                bottom: 8,
+                                right: 8,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black87,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: const [
+                                      Icon(Icons.zoom_in, color: FincaLaReinaApp.oro, size: 15),
+                                      SizedBox(width: 4),
+                                      Text('Tocar para ampliar', style: TextStyle(color: Colors.white, fontSize: 11)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
 
                   _itemDetalle(
                     icono: Icons.tag,
@@ -574,6 +678,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
     final pesoE = TextEditingController(text: g.pesoKg.toString());
     final precioE = TextEditingController(text: g.precioKilo.toString());
     final obsE = TextEditingController(text: g.observaciones ?? '');
+    String? fotoE = g.foto;
 
     showModalBottomSheet(
       context: context,
@@ -717,6 +822,13 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
                       ),
                       const SizedBox(height: 14),
                       _campoTextoMovil(label: 'OBSERVACIONES (ARETE OFICIAL / NOTAS)', controller: obsE, maxLines: 2),
+                      const SizedBox(height: 16),
+
+                      // Selector de Foto en Edición
+                      _cajaSelectorFoto(
+                        fotoBase64: fotoE,
+                        onCambiarFoto: (nuevaFoto) => setModalState(() => fotoE = nuevaFoto),
+                      ),
                       const SizedBox(height: 24),
 
                       // BOTÓN GUARDAR CAMBIOS
@@ -741,6 +853,7 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
                               pesoKg: double.tryParse(pesoE.text) ?? g.pesoKg,
                               precioKilo: double.tryParse(precioE.text) ?? g.precioKilo,
                               observaciones: obsE.text.trim().isEmpty ? null : obsE.text.trim(),
+                              foto: fotoE,
                             );
                             try {
                               await ApiService.actualizarGanado(g.id!, act);
@@ -1202,6 +1315,13 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
               icono: Icons.notes,
               maxLines: 2,
             ),
+            const SizedBox(height: 16),
+
+            // FOTO DEL ANIMAL (CÁMARA O GALERÍA)
+            _cajaSelectorFoto(
+              fotoBase64: _fotoBase64,
+              onCambiarFoto: (nuevaFoto) => setState(() => _fotoBase64 = nuevaFoto),
+            ),
             const SizedBox(height: 32),
 
             // BOTÓN GRANDE REGISTRAR
@@ -1532,6 +1652,97 @@ class _DashboardPrincipalState extends State<DashboardPrincipal> {
           ],
         ),
       ),
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // WIDGET SELECTOR DE FOTO (CÁMARA O GALERÍA)
+  // ══════════════════════════════════════════════════════════
+  Widget _cajaSelectorFoto({
+    required String? fotoBase64,
+    required void Function(String?) onCambiarFoto,
+  }) {
+    final bytes = _decodificarFoto(fotoBase64);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'FOTO DEL ANIMAL (OPCIONAL)',
+          style: TextStyle(color: FincaLaReinaApp.oro, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: FincaLaReinaApp.negro3,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: bytes != null ? FincaLaReinaApp.oro : FincaLaReinaApp.negro5),
+          ),
+          child: Column(
+            children: [
+              if (bytes != null) ...[
+                GestureDetector(
+                  onTap: () => _verFotoCompleta(bytes),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.memory(
+                      bytes,
+                      height: 170,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _tomarOSeleccionarFoto(
+                        ImageSource.camera,
+                        onResult: onCambiarFoto,
+                      ),
+                      icon: const Icon(Icons.camera_alt, color: FincaLaReinaApp.oro, size: 20),
+                      label: const Text('Cámara', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: FincaLaReinaApp.oro2),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _tomarOSeleccionarFoto(
+                        ImageSource.gallery,
+                        onResult: onCambiarFoto,
+                      ),
+                      icon: const Icon(Icons.photo_library, color: FincaLaReinaApp.oro, size: 20),
+                      label: const Text('Galería', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: FincaLaReinaApp.oro2),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (bytes != null) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () => onCambiarFoto(null),
+                  icon: const Icon(Icons.delete_outline, color: FincaLaReinaApp.rojo, size: 18),
+                  label: const Text('Quitar foto', style: TextStyle(color: FincaLaReinaApp.rojo, fontSize: 13)),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
