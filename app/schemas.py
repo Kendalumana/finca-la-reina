@@ -5,12 +5,16 @@ import uuid
 
 class GanadoBase(BaseModel):
     numero_arete: str = Field(..., example="A12345")
-    nombre: Optional[str] = Field(None, example="Toro Bravo")
-    tipo_raza: str = Field(..., example="Brahman")
-    color: str = Field(..., example="Marron")
-    peso_kg: float = Field(..., example=350.5)
-    precio_kilo: float = Field(..., example=2.5)
-    observaciones: Optional[str] = None
+    numero_animal: Optional[str] = Field(None, example="352")
+    vendedor: Optional[str] = Field(None, example="1817")
+    cedula_vendedor: Optional[str] = Field(None, example="3-0225-0668")
+    numero_factura: Optional[str] = Field(None, example="146170")
+    nombre: Optional[str] = Field(None, example="Morocha")
+    tipo_raza: str = Field(..., example="TERNERA")
+    color: str = Field(..., example="ROJO")
+    peso_kg: float = Field(..., example=150.0)
+    precio_kilo: float = Field(..., example=700.0)
+    observaciones: Optional[str] = Field(None, example="Arete 188001805723 EH0248766")
     foto: Optional[str] = None
 
 class GanadoCreate(GanadoBase):
@@ -18,6 +22,10 @@ class GanadoCreate(GanadoBase):
 
 class GanadoUpdate(BaseModel):
     numero_arete: Optional[str] = None
+    numero_animal: Optional[str] = None
+    vendedor: Optional[str] = None
+    cedula_vendedor: Optional[str] = None
+    numero_factura: Optional[str] = None
     nombre: Optional[str] = None
     tipo_raza: Optional[str] = None
     color: Optional[str] = None
